@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Musica WebApp</title>
+<meta name="description" content="Scale, intervalli, accordi II-V-I, metronomo e giochi musicali in una sola app">
+<meta name="theme-color" content="#eef2f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1615" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Musica">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <strong id="brand">Musica</strong>
+  <div class="seg small" data-key="notation" role="group" aria-label="Nomi delle note">
+    <button data-val="C">C D E</button><button data-val="Do">Do Re Mi</button>
+  </div>
+</header>
+<nav id="nav" aria-label="Sezioni"></nav>
+<main id="view" tabindex="-1"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="music.js"></script>
+<script src="core.js"></script>
+<script src="trainer.js"></script>
+<script src="sections.js"></script>
+<script src="games.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
