@@ -2,6 +2,8 @@
 /* PARTI COMUNI: preferenze, navigazione, timer, audio, piano, motore dei quiz */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+/* Safari su iPhone non ha il MIDI, ma alcuni browser lo aggiungono (per esempio MIDIWeb Browser) */
+const canMidi=()=>!IS_IOS||typeof navigator.requestMIDIAccess==='function';
 
 const DEFAULTS={notation:'C',trScale:'RANDOM',trLevel:'STD',trInput:'auto',trMidi:'',trMic:'',trVoice:'',tts:false,
   cal:IS_IOS?{vol:.05,stab:4,cool:700,sil:.8}:{vol:.015,stab:3,cool:500,sil:.8},

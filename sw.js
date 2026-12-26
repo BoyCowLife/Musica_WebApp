@@ -1,5 +1,5 @@
 /* Uso offline. Cambia il numero quando pubblichi una nuova versione. */
-const CACHE='musica-webapp-v1';
+const CACHE='musica-webapp-v2';
 const FILES=['./','./index.html','./style.css','./music.js','./core.js','./trainer.js','./sections.js','./games.js','./main.js','./manifest.json','./icon-180.png','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('musica-webapp-')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));

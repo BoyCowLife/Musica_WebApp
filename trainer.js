@@ -14,10 +14,10 @@ const EASY=['I','II','VII'];
 const trainer={
   total:30, mode:null, run:0, ctx:null, stream:null, listening:false, midi:null, midiErr:'', speaking:false,
 
-  /* ---------- MIDI (solo computer) ---------- */
+  /* ---------- MIDI (computer, e iPhone con un browser che lo supporta) ---------- */
   midiInputs(){return this.midi?[...this.midi.inputs.values()].filter(p=>p.state!=='disconnected'):[]},
   async connectMidi(){
-    if(IS_IOS)return false;
+    if(!canMidi())return false;
     if(!navigator.requestMIDIAccess){this.midiErr='Questo browser non supporta il MIDI: usa Chrome o Edge.';return false}
     if(this.midi)return true;
     try{
@@ -26,9 +26,10 @@ const trainer={
       return true;
     }catch(_){this.midiErr='Accesso MIDI non consentito. Abilitalo nelle autorizzazioni del sito.';return false}
   },
+  rescanMidi(){if(this.midi)this.midi.onstatechange=null;this.midi=null;return this.connectMidi()},
   bindMidi(){this.midiInputs().forEach(p=>{p.onmidimessage=e=>this.onMidi(e,p.id)})},
   midiReady(){const l=this.midiInputs();return l.length>0&&(!prefs.trMidi||l.some(p=>p.id===prefs.trMidi))},
-  useMidi(){return!IS_IOS&&prefs.trInput!=='mic'&&(prefs.trInput==='midi'||this.midiReady())},
+  useMidi(){return canMidi()&&prefs.trInput!=='mic'&&(prefs.trInput==='midi'||this.midiReady())},
   onMidi(e,id){
     if(!this.mode||!this.useMidi()||(prefs.trMidi&&prefs.trMidi!==id))return;
     const[cmd,note,vel=0]=e.data; if((cmd&0xf0)!==0x90||!vel)return;
@@ -165,7 +166,7 @@ const trainer={
     if(navigator.audioSession)try{navigator.audioSession.type='auto'}catch(_){}
     if(prefs.tts)this.say('Iniziamo');            // su iPhone la voce va sbloccata dentro il tocco
     this.ensureCtx(); awake.on();
-    if(!IS_IOS&&prefs.trInput!=='mic')await this.connectMidi();
+    if(prefs.trInput!=='mic')await this.connectMidi();
     if(run!==this.run||this.mode!=='quiz')return;
     await this.startInput(run); if(run!==this.run||this.mode!=='quiz')return;
     this.t0=Date.now(); this.ask();
@@ -223,7 +224,7 @@ const trainer={
     const preset=c=>()=>{prefs.cal=c;save();sync()};
     $('#p-d').onclick=preset({vol:.015,stab:3,cool:500,sil:.8}); $('#p-m').onclick=preset({vol:.05,stab:4,cool:700,sil:.8});
     $('#exit').onclick=()=>current.open(); sync();
-    this.ensureCtx(); if(!IS_IOS&&prefs.trInput!=='mic')await this.connectMidi();
+    this.ensureCtx(); if(prefs.trInput!=='mic')await this.connectMidi();
     if(run===this.run&&this.mode==='cal')this.startInput(run);
   },
   calNote(p){$('#t-c').textContent=fmt(SHARPS[p]);this.status('Nota rilevata')}
