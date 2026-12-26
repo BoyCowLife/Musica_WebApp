@@ -4,7 +4,7 @@ Scale, intervalli, accordi II-V-I, metronomo e giochi in una sola app. HTML, CSS
 
 | Sezione | Contenuto |
 |---|---|
-| Suona | Gradi della scala con microfono (PC e iPhone) o MIDI (PC) |
+| Suona | Gradi della scala con microfono (PC e iPhone) o MIDI (PC, e iPhone con un browser che supporta il MIDI) |
 | Metronomo | Scale casuali, manuale o automatico |
 | Accordi | II-V-I maggiore, minore, misto; trova il V o il I |
 | Intervalli | Nella scala, tra due note, alterati |
@@ -17,6 +17,7 @@ Scale, intervalli, accordi II-V-I, metronomo e giochi in una sola app. HTML, CSS
 3. Apri l'indirizzo **https** indicato: il microfono richiede https.
 
 Su iPhone: apri in Safari, Condividi > Aggiungi alla schermata Home.
+Per usare una tastiera MIDI su iPhone apri l'app in un browser con il Web MIDI, per esempio MIDIWeb Browser: Safari non lo supporta.
 Sul PC usa Chrome o Edge. Per provarla in locale: `python -m http.server 8000`, poi http://localhost:8000
 
 ## File

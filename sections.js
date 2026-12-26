@@ -8,7 +8,7 @@ VIEWS.suona={name:'Suona',icon:'<rect x="9" y="3" width="6" height="11" rx="3"/>
   open(){stopAll();this.setup();this.probe()},
   async probe(){ // se il MIDI era già stato autorizzato si collega da solo, senza richieste
     this.mics();
-    if(IS_IOS||trainer.midi||prefs.trInput==='mic')return;
+    if(!canMidi()||trainer.midi||prefs.trInput==='mic')return;
     try{if((await navigator.permissions.query({name:'midi'})).state==='granted'&&await trainer.connectMidi()&&current===this&&!trainer.mode)this.setup()}catch(_){}
   },
   async mics(){
@@ -20,15 +20,15 @@ VIEWS.suona={name:'Suona',icon:'<rect x="9" y="3" width="6" height="11" rx="3"/>
     const midi=trainer.midiInputs(),v=trainer.voices(),esc=t=>String(t).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
     screen(`<h1>Suona il grado</h1><p class="mute">Appare un grado della scala: suona la nota sul tuo strumento. 30 domande.</p>
     <div class="panel">${sel('trScale','Scala',scaleOpts(KEYS12,true))}${seg('trLevel','Livello',[['STD','Base I–VII'],['EXT','Estensioni 9 11 13'],['CHR','Cromatico']])}
-    ${IS_IOS?'<p class="mute tiny">Su iPhone e iPad si usa il microfono: Safari non supporta il MIDI.</p>':
+    ${!canMidi()?'<p class="mute tiny">Su iPhone e iPad si usa il microfono: Safari non supporta il MIDI.</p>':
       seg('trInput','Ingresso',[['auto','Automatico'],['mic','Microfono'],['midi','MIDI']])+
-      (prefs.trInput!=='midi'?sel('trMic','Microfono o scheda audio',[['','Predefinito']]):'')+
-      (prefs.trInput!=='mic'?(midi.length?sel('trMidi','Strumento MIDI',[['','Tutti'],...midi.map(p=>[esc(p.id),esc(p.name||'MIDI')])]):`<p class="mute tiny">${trainer.midiErr||(trainer.midi?'Nessuno strumento MIDI collegato.':'MIDI non ancora collegato.')}</p>${trainer.midi?'':'<button class="btn" id="midi" style="margin-bottom:14px">Collega MIDI</button>'}`):'')+
+      (prefs.trInput!=='midi'&&!IS_IOS?sel('trMic','Microfono o scheda audio',[['','Predefinito']]):'')+
+      (prefs.trInput!=='mic'?(midi.length?sel('trMidi','Strumento MIDI',[['','Tutti'],...midi.map(p=>[esc(p.id),esc(p.name||'MIDI')])])+`<p class="mute tiny">Trovati: ${midi.map(p=>esc(p.name||'MIDI')).join(', ')}</p>`:`<p class="mute tiny">${trainer.midiErr||(trainer.midi?'Nessuno strumento MIDI collegato.':'MIDI non ancora collegato.')}</p><button class="btn" id="midi" style="margin-bottom:14px">${trainer.midi?'Cerca di nuovo':'Collega MIDI'}</button>`):'')+
       (prefs.trInput==='auto'?'<p class="mute tiny">Automatico usa il MIDI se è collegato, altrimenti il microfono.</p>':'')}
     ${check('tts','Leggi le domande ad alta voce')}${prefs.tts?`${v.length?sel('trVoice','Voce',v.map(x=>[esc(x.name),esc(`${x.name} (${x.lang})`)])):''}<button class="btn" id="say">Prova voce</button>${IS_IOS?'<p class="mute tiny" style="margin-top:8px">Se non senti nulla, disattiva la modalità silenziosa.</p>':''}`:''}
     </div><div class="row"><button class="btn main" id="go">Inizia</button><button class="btn" id="cal">Calibrazione</button></div>`);
     $('#go').onclick=()=>trainer.start(); $('#cal').onclick=()=>trainer.calibrate();
-    if($('#midi'))$('#midi').onclick=async()=>{await trainer.connectMidi();if(!trainer.mode&&current===this)this.setup()};
+    if($('#midi'))$('#midi').onclick=async()=>{await trainer.rescanMidi();if(!trainer.mode&&current===this)this.setup()};
     if($('#say'))$('#say').onclick=()=>trainer.say('Prova voce.'); this.mics();
   },
   changed(k){if(k==='tts')this.setup();if(k==='trVoice')trainer.say('Prova voce.')},
